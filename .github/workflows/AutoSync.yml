@@ -95,6 +95,16 @@ jobs:
 
           true
 
+      - name: 替换下载地址为代理前缀
+        if: steps.gate.outputs.need_any == 'true'
+        run: |
+          ORIG='https://github.com/LiveContainer/LiveContainer/releases/download/'
+          PROXY='https://proxy.yvan.eu.org/github.com/LiveContainer/LiveContainer/releases/download/'
+          for f in json/apps.json json/apps_ss_lc.json json/apps_nightly.json; do
+            [ -f "$f" ] || continue
+            sed -i "s|${ORIG}|${PROXY}|g" "$f"
+          done
+          
       - name: 检查实际内容差异并提交推送
         if: steps.gate.outputs.need_any == 'true'
         run: |
