@@ -41,9 +41,9 @@ jobs:
           read_or_empty() {
             [ -f "$1" ] && cat "$1" || echo ""
           }
-          echo "stable_json=$(read_or_empty .sync/LiveContainer/apps.json.time)" >> "$GITHUB_OUTPUT"
-          echo "stable_ss=$(read_or_empty .sync/LiveContainer/apps_ss_lc.json.time)" >> "$GITHUB_OUTPUT"
-          echo "nightly=$(read_or_empty .sync/LiveContainer/apps_nightly.json.time)" >> "$GITHUB_OUTPUT"
+          echo "stable_json=$(read_or_empty LiveContainer/apps.json.time)" >> "$GITHUB_OUTPUT"
+          echo "stable_ss=$(read_or_empty LiveContainer/apps_ss_lc.json.time)" >> "$GITHUB_OUTPUT"
+          echo "nightly=$(read_or_empty LiveContainer/apps_nightly.json.time)" >> "$GITHUB_OUTPUT"
 
       - name: 逐个对比，标记需要下载的文件
         id: gate
@@ -85,13 +85,13 @@ jobs:
           }
 
           [ "${{ steps.gate.outputs.stable_json_changed }}" = "true" ] && \
-            download "1.0" "apps.json" && echo "${{ steps.fetch.outputs.stable_json }}" > .sync/LiveContainer/apps.json.time
+            download "1.0" "apps.json" && echo "${{ steps.fetch.outputs.stable_json }}" > LiveContainer/apps.json.time
 
           [ "${{ steps.gate.outputs.stable_ss_changed }}" = "true" ] && \
-            download "1.0" "apps_ss_lc.json" && echo "${{ steps.fetch.outputs.stable_ss }}" > .sync/LiveContainer/apps_ss_lc.json.time
+            download "1.0" "apps_ss_lc.json" && echo "${{ steps.fetch.outputs.stable_ss }}" > LiveContainer/apps_ss_lc.json.time
 
           [ "${{ steps.gate.outputs.nightly_changed }}" = "true" ] && \
-            download "nightly" "apps_nightly.json" && echo "${{ steps.fetch.outputs.nightly }}" > .sync/LiveContainer/apps_nightly.json.time
+            download "nightly" "apps_nightly.json" && echo "${{ steps.fetch.outputs.nightly }}" > LiveContainer/apps_nightly.json.time
 
           true
 
