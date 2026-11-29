@@ -1,0 +1,113 @@
+name: Sync LiveContainer JSONs
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  Sync-LiveContainer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout 本仓库
+        uses: actions/checkout@v4
+
+      - name: 获取三个 Release Asset 的 updated_at
+        id: fetch
+        run: |
+          fetch_asset_time() {
+            local tag="$1"
+            local asset="$2"
+            curl -sL \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/LiveContainer/LiveContainer/releases/tags/${tag}" \
+              | jq -r --arg name "$asset" '.assets[] | select(.name==$name) | .updated_at // empty'
+          }
+
+          STABLE_JSON_TIME=$(fetch_asset_time "1.0" "apps.json")
+          STABLE_SS_TIME=$(fetch_asset_time "1.0" "apps_ss_lc.json")
+          NIGHTLY_TIME=$(fetch_asset_time "nightly" "apps_nightly.json")
+
+          echo "stable_json=$STABLE_JSON_TIME" >> "$GITHUB_OUTPUT"
+          echo "stable_ss=$STABLE_SS_TIME" >> "$GITHUB_OUTPUT"
+          echo "nightly=$NIGHTLY_TIME" >> "$GITHUB_OUTPUT"
+
+      - name: 读取上次记录的时间戳
+        id: last
+        run: |
+          read_or_empty() {
+            [ -f "$1" ] && cat "$1" || echo ""
+          }
+          echo "stable_json=$(read_or_empty .sync/apps.json.time)" >> "$GITHUB_OUTPUT"
+          echo "stable_ss=$(read_or_empty .sync/apps_ss_lc.json.time)" >> "$GITHUB_OUTPUT"
+          echo "nightly=$(read_or_empty .sync/apps_nightly.json.time)" >> "$GITHUB_OUTPUT"
+
+      - name: 逐个对比，标记需要下载的文件
+        id: gate
+        run: |
+          need_any=false
+
+          if [ "${{ steps.fetch.outputs.stable_json }}" != "${{ steps.last.outputs.stable_json }}" ]; then
+            echo "stable_json_changed=true" >> "$GITHUB_OUTPUT"
+            need_any=true
+          else
+            echo "stable_json_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ "${{ steps.fetch.outputs.stable_ss }}" != "${{ steps.last.outputs.stable_ss }}" ]; then
+            echo "stable_ss_changed=true" >> "$GITHUB_OUTPUT"
+            need_any=true
+          else
+            echo "stable_ss_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ "${{ steps.fetch.outputs.nightly }}" != "${{ steps.last.outputs.nightly }}" ]; then
+            echo "nightly_changed=true" >> "$GITHUB_OUTPUT"
+            need_any=true
+          else
+            echo "nightly_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          echo "need_any=$need_any" >> "$GITHUB_OUTPUT"
+
+      - name: 下载有变化的文件
+        if: steps.gate.outputs.need_any == 'true'
+        run: |
+          mkdir -p json .sync
+
+          download() {
+            local tag="$1" name="$2"
+            curl -sL -o "json/${name}" \
+              "https://github.com/LiveContainer/LiveContainer/releases/download/${tag}/${name}"
+          }
+
+          [ "${{ steps.gate.outputs.stable_json_changed }}" = "true" ] && \
+            download "1.0" "apps.json" && echo "${{ steps.fetch.outputs.stable_json }}" > .sync/apps.json.time
+
+          [ "${{ steps.gate.outputs.stable_ss_changed }}" = "true" ] && \
+            download "1.0" "apps_ss_lc.json" && echo "${{ steps.fetch.outputs.stable_ss }}" > .sync/apps_ss_lc.json.time
+
+          [ "${{ steps.gate.outputs.nightly_changed }}" = "true" ] && \
+            download "nightly" "apps_nightly.json" && echo "${{ steps.fetch.outputs.nightly }}" > .sync/apps_nightly.json.time
+
+          true
+
+      - name: 检查实际内容差异并提交推送
+        if: steps.gate.outputs.need_any == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add json .sync
+
+          if git diff --cached --quiet; then
+            echo "时间戳变了但文件内容无实际差异，跳过提交"
+            exit 0
+          fi
+
+          CHANGED=$(git diff --cached --name-only -- json/ | tr '\n' ' ')
+          git commit -m "sync: update LiveContainer JSONs (${CHANGED:-metadata})"
+          git push
