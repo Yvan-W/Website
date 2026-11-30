@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  Sync-LiveContainer:
+  sync:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 本仓库
@@ -80,7 +80,7 @@ jobs:
 
           download() {
             local tag="$1" name="$2"
-            curl -sL -o "LiveContainer/${name}" \
+            curl -sL -o "json/${name}" \
               "https://github.com/LiveContainer/LiveContainer/releases/download/${tag}/${name}"
           }
 
@@ -95,6 +95,7 @@ jobs:
 
           true
 
+      # 🔴 新增：把下载文件里的下载地址替换为代理前缀
       - name: 替换下载地址为代理前缀
         if: steps.gate.outputs.need_any == 'true'
         run: |
@@ -104,7 +105,7 @@ jobs:
             [ -f "$f" ] || continue
             sed -i "s|${ORIG}|${PROXY}|g" "$f"
           done
-          
+
       - name: 检查实际内容差异并提交推送
         if: steps.gate.outputs.need_any == 'true'
         run: |
@@ -114,7 +115,7 @@ jobs:
           git add json .sync
 
           if git diff --cached --quiet; then
-            echo "时间戳变了但文件内容无实际差异，跳过提交"
+            echo "时间戳变了但文件内容无实际差异（含代理替换后），跳过提交"
             exit 0
           fi
 
