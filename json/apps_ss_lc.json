@@ -99,11 +99,11 @@
           "track": "nightly",
           "releases": [
             {
-              "version": "3.8.14",
-              "date": "2026-11-20T15:07:22Z",
-              "localizedDescription": "Nightly build from [f7965ef](https://github.com/LiveContainer/LiveContainer/commit/f7965ef): Fix Launch App Intent open-url parameter handling\n    ",
+              "version": "3.8.15",
+              "date": "2026-11-27T08:54:37Z",
+              "localizedDescription": "Nightly build from [5e25b29](https://github.com/LiveContainer/LiveContainer/commit/5e25b29): show device model in sidestore info overlay, bump version\n    ",
               "downloadURL": "https://proxy.yvan.eu.org/github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer%2BSideStore.ipa",
-              "size": 23997201
+              "size": 23997759
             }
           ]
         },
