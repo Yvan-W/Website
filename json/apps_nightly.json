@@ -15,14 +15,14 @@
       "developerName": "LiveContainer Team",
       "subtitle": "Run iOS apps without actually installing them!",
       "version": "3.8.15",
-      "versionDate": "2026-11-27T08:54:37Z",
-      "versionDescription": "Nightly build from [5e25b29](https://github.com/LiveContainer/LiveContainer/commit/5e25b29): show device model in sidestore info overlay, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/47486313520/attempts/1).\n",
+      "versionDate": "2026-12-05T05:58:08Z",
+      "versionDescription": "Nightly build from [5c4900e](https://github.com/LiveContainer/LiveContainer/commit/5c4900e): fix 1794\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/49201207089/attempts/1).\n",
       "downloadURL": "https://proxy.yvan.eu.org/github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
       "localizedDescription": "Run iOS apps without actually installing them!",
       "iconURL": "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/AppIcon1024.png",
       "tintColor": "#0784FC",
       "category": "utilities",
-      "size": 5042963,
+      "size": 3073442,
       "screenshotURLs": [
         "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/screenshots/1.png"
       ],
@@ -81,16 +81,16 @@
       "versions": [
         {
           "version": "3.8.15",
-          "date": "2026-11-27T08:54:37Z",
-          "localizedDescription": "Nightly build from [5e25b29](https://github.com/LiveContainer/LiveContainer/commit/5e25b29): show device model in sidestore info overlay, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/47486313520/attempts/1).\n",
+          "date": "2026-12-05T05:58:08Z",
+          "localizedDescription": "Nightly build from [5c4900e](https://github.com/LiveContainer/LiveContainer/commit/5c4900e): fix 1794\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/49201207089/attempts/1).\n",
           "downloadURL": "https://proxy.yvan.eu.org/github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "size": 5042963,
-          "commit": "5e25b29",
-          "headline": "show device model in sidestore info overlay, bump version"
+          "size": 3073442,
+          "commit": "5c4900e",
+          "headline": "fix #1794"
         }
       ],
-      "commit": "5e25b29",
-      "headline": "show device model in sidestore info overlay, bump version"
+      "commit": "5c4900e",
+      "headline": "fix #1794"
     }
   ],
   "news": []
